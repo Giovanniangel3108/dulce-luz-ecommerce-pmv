@@ -3,40 +3,157 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minidonas y Velas Artesanales | Pedidos Online</title>
-    <!-- Conectamos nuestra hoja de estilos -->
+    <title>Minidonas y Velas Artesanales | Dulce & Luz</title>
     <link rel="stylesheet" href="styles.css">
+    <style>
+        .barra-usuario {
+            max-width: 1100px;
+            margin: 1.2rem auto 0;
+            padding: 1rem 1.4rem;
+            background: #fffaf5;
+            border: 1px solid #ead7c5;
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .auth-tabs { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
+        .btn-secundario {
+            background: #f3e5d8;
+            color: #5c3a21;
+            border: 1px solid #d8bfa8;
+            padding: 0.45rem 0.9rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-secundario.activo { background: #6f4e37; color: #fff; }
+        .btn-peligro {
+            background: #b91c1c;
+            color: #fff;
+            border: none;
+            padding: 0.35rem 0.7rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .grid-auth {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.7rem;
+            width: 100%;
+        }
+        .grid-auth input, .grid-auth select, .resumen-caja input, .resumen-caja select {
+            width: 100%;
+            padding: 0.55rem;
+            border: 1px solid #d8bfa8;
+            border-radius: 8px;
+            margin-top: 0.25rem;
+            margin-bottom: 0.6rem;
+            box-sizing: border-box;
+        }
+        .badge-rol {
+            display: inline-block;
+            background: #6f4e37;
+            color: #fff;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            margin-left: 0.4rem;
+        }
+        .stock-tag {
+            display: block;
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-top: 0.4rem;
+        }
+        .panel-seccion {
+            margin-top: 2.2rem;
+            background: #fff;
+            border: 1px solid #ead7c5;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        .tabla-pedidos {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.92rem;
+        }
+        .tabla-pedidos th, .tabla-pedidos td {
+            border-bottom: 1px solid #ead7c5;
+            padding: 0.65rem;
+            text-align: left;
+        }
+        .mensaje-estado {
+            margin-top: 0.6rem;
+            font-weight: 600;
+            color: #5c3a21;
+        }
+    </style>
 </head>
 <body>
 
     <!-- 1. ENCABEZADO -->
     <header class="encabezado">
-        <h1>Dulce & Luz Artesanal </h1>
+        <h1>Dulce & Luz Artesanal</h1>
         <h1>Chocoalva</h1>
         <p>Minidonas frescas y velas personalizadas para tus eventos en Santander de Quilichao</p>
     </header>
 
+    <!-- BARRA DE AUTENTICACIÓN Y SESIÓN -->
+    <section class="barra-usuario" id="zona-auth">
+        <!-- Estado sin sesión -->
+        <div id="bloque-acceso" style="width: 100%;">
+            <div class="auth-tabs">
+                <button type="button" class="btn-secundario activo" id="tab-login">Iniciar Sesión</button>
+                <button type="button" class="btn-secundario" id="tab-registro">Crear Cuenta</button>
+            </div>
+
+            <!-- Formulario Login -->
+            <form id="form-login" class="grid-auth">
+                <input type="email" id="login-correo" placeholder="Correo electrónico" required>
+                <input type="password" id="login-password" placeholder="Contraseña" required>
+                <button type="submit">Entrar</button>
+            </form>
+
+            <!-- Formulario Registro -->
+            <form id="form-registro" class="grid-auth" style="display: none;">
+                <input type="text" id="reg-nombre" placeholder="Nombre completo" required>
+                <input type="email" id="reg-correo" placeholder="Correo electrónico" required>
+                <input type="tel" id="reg-telefono" placeholder="Teléfono WhatsApp" required>
+                <input type="password" id="reg-password" placeholder="Contraseña (mín. 6 caracteres)" minlength="6" required>
+                <select id="reg-rol">
+                    <option value="cliente_b2c">Cliente Personal (B2C)</option>
+                    <option value="cliente_b2b">Empresa / Eventos (B2B)</option>
+                </select>
+                <input type="text" id="reg-nit" placeholder="NIT Empresa (opcional B2B)">
+                <button type="submit">Registrarme</button>
+            </form>
+            <p class="mensaje-estado" id="auth-mensaje"></p>
+        </div>
+
+        <!-- Estado con sesión activa -->
+        <div id="bloque-sesion" style="display: none; width: 100%; justify-content: space-between; align-items: center;">
+            <div>
+                <strong>Bienvenido(a), <span id="usuario-nombre"></span></strong>
+                <span class="badge-rol" id="usuario-rol"></span>
+                <small style="display: block; color: #6b7280;" id="usuario-correo"></small>
+            </div>
+            <button type="button" class="btn-peligro" id="btn-logout">Cerrar Sesión</button>
+        </div>
+    </section>
+
     <!-- CONTENIDO PRINCIPAL -->
     <main class="contenedor">
 
-        <!-- 2. CATÁLOGO DE PRODUCTOS -->
+        <!-- 2. CATÁLOGO DE PRODUCTOS (CARGADO DESDE MYSQL) -->
         <section class="catalogo">
             <h2>Nuestros Productos</h2>
-            
             <div class="grid-productos" id="lista-productos">
-                <!-- Tarjeta de ejemplo 1 -->
-                <article class="tarjeta">
-                    <h3>Caja de Minidonas x 12</h3>
-                    <p>Masa esponjosa artesanal con cobertura de chocolate, arequipe o glaseado y toppings a elección.</p>
-                    <span class="precio">$18.000 COP</span>
-                </article>
-
-                <!-- Tarjeta de ejemplo 2 -->
-                <article class="tarjeta">
-                    <h3>Vela Aromática Personalizada</h3>
-                    <p>Vela artesanal en vaso de vidrio con aroma a vainilla o frutos rojos y etiqueta conmemorativa.</p>
-                    <span class="precio">$15.000 COP</span>
-                </article>
+                <p>Cargando catálogo desde la base de datos...</p>
             </div>
         </section>
 
@@ -46,10 +163,7 @@
                 <h2>Arma tu Pedido</h2>
                 <form id="form-pedido">
                     <label for="producto">Elige el producto:</label>
-                    <select id="producto" name="producto">
-                        <option value="donas">Caja de Minidonas x 12 ($18.000)</option>
-                        <option value="vela">Vela Aromática Personalizada ($15.000)</option>
-                    </select>
+                    <select id="producto" name="producto" required></select>
 
                     <label for="detalle">Sabor / Aroma / Mensaje de tarjeta:</label>
                     <input type="text" id="detalle" placeholder="Ej: Chocolate con chispas - Feliz Cumpleaños" required>
@@ -61,14 +175,79 @@
                 </form>
             </div>
 
-            <!-- Recuadro donde mañana mostraremos el cálculo con JS -->
             <aside class="resumen-caja">
                 <h2>Resumen del Pedido</h2>
                 <div id="detalle-resumen">
                     <p>Aún no has agregado productos a tu pedido.</p>
                 </div>
-                <p class="total-texto">Total a pagar: <strong id="total-pagar">$0</strong></p>
+                <p class="total-texto">Total a pagar: <strong id="total-pagar">$0 COP</strong></p>
+
+                <!-- Formulario de Entrega y Confirmación en MySQL -->
+                <form id="form-checkout" style="margin-top: 1rem; border-top: 1px solid #ead7c5; padding-top: 1rem;">
+                    <label for="modalidad">Modalidad de entrega:</label>
+                    <select id="modalidad">
+                        <option value="domicilio_local">Domicilio en Santander de Quilichao (+$5.000)</option>
+                        <option value="recoger_punto">Recoger en taller artesanal ($0)</option>
+                    </select>
+
+                    <label for="direccion">Dirección de entrega:</label>
+                    <input type="text" id="direccion" placeholder="Ej: Barrio Centro Cra 10 # 4-25" required>
+
+                    <label for="fecha-entrega">Fecha programada:</label>
+                    <input type="date" id="fecha-entrega" required>
+
+                    <label for="franja">Franja horaria:</label>
+                    <select id="franja">
+                        <option value="09:00 AM - 12:00 PM">Mañana (09:00 AM - 12:00 PM)</option>
+                        <option value="02:00 PM - 06:00 PM">Tarde (02:00 PM - 06:00 PM)</option>
+                    </select>
+
+                    <button type="submit" style="width: 100%; margin-top: 0.5rem;">Confirmar Pedido</button>
+                    <p class="mensaje-estado" id="checkout-mensaje"></p>
+                </form>
             </aside>
+        </section>
+
+        <!-- 4. HISTORIAL DE PEDIDOS (VISIBLE AL INICIAR SESIÓN) -->
+        <section class="panel-seccion" id="seccion-pedidos" style="display: none;">
+            <h2 id="titulo-pedidos">Mis Pedidos Registrados</h2>
+            <div style="overflow-x: auto;">
+                <table class="tabla-pedidos">
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Cliente / Entrega</th>
+                            <th>Fecha Programada</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th id="col-admin-accion" style="display: none;">Gestión</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-pedidos-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. PANEL ADMINISTRADOR CRUD DE PRODUCTOS (SOLO ROL ADMIN) -->
+        <section class="panel-seccion" id="seccion-admin" style="display: none;">
+            <h2>Panel Administrador: Agregar Producto al Catálogo</h2>
+            <form id="form-nuevo-producto" class="grid-auth" style="margin-top: 1rem;">
+                <select id="admin-categoria" required>
+                    <option value="1">Minidonas Artesanales</option>
+                    <option value="2">Velas Personalizadas</option>
+                    <option value="3">Combos y Eventos B2B</option>
+                </select>
+                <input type="text" id="admin-nombre" placeholder="Nombre del producto" required>
+                <input type="text" id="admin-descripcion" placeholder="Descripción corta" required>
+                <input type="number" id="admin-precio" placeholder="Precio COP (ej: 22000)" min="1000" required>
+                <input type="number" id="admin-stock" placeholder="Stock inicial (ej: 30)" min="1" required>
+                <select id="admin-b2b">
+                    <option value="0">Público General (B2C)</option>
+                    <option value="1">Exclusivo Eventos (B2B)</option>
+                </select>
+                <button type="submit">Guardar Producto en MySQL</button>
+            </form>
+            <p class="mensaje-estado" id="admin-mensaje"></p>
         </section>
 
     </main>
@@ -78,7 +257,6 @@
         <p>Proyecto Productivo ADSO - SENA | Santander de Quilichao, Cauca</p>
     </footer>
 
-    <!-- Conectamos el archivo JS al final del body -->
     <script src="app.js"></script>
 </body>
 </html>
